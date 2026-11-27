@@ -31,6 +31,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0620;font:16px/1.4 
 .card p{margin:0 0 16px;font-size:15px;color:#4a4066}
 .card .keys{justify-content:center;margin-bottom:18px}
 .card .k b{background:#eef0f8;box-shadow:0 2px 0 #b9bdd3}
+.cardbtns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.card button.ghost{background:#fff}
+.card button[hidden]{display:none}
 .card button{font:600 18px Fredoka,sans-serif;background:#7dff3a;color:#1b1433;border:3px solid #1b1433;border-radius:14px;padding:10px 30px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #1b1433}
 .card button:focus-visible{outline:3px solid #3ef0ff;outline-offset:3px}
 .note{margin-top:14px!important;font-size:13px!important;color:#6b4a00!important;background:#fff3c4;border-radius:10px;padding:8px 10px}
@@ -292,7 +295,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0620;font:16px/1.4 
       <span class="k"><b>E</b> actie</span>
       <span class="k"><b id="kt2">Q</b> weggooien</span>
     </div>
-    <button id="play" type="button">Spelen</button>
+    <div class="cardbtns"><button id="play" type="button">Spelen</button><button id="toMenu" class="ghost" type="button" hidden>Naar hoofdmenu</button></div>
     <p class="note desk" id="note">Let op bij qwerty: Ctrl + W sluit in de meeste browsers het tabblad. Druk eerst W in en daarna pas Ctrl, of sprint met Shift.</p>
   </div>
 </div>
@@ -2081,6 +2084,7 @@ function pause() {
   cardTitle.textContent = 'Gepauzeerd';
   cardText.textContent = `Even pauze! De klanten wachten netjes. Score ${score}, ${served} geserveerd${missed ? ', ' + missed + ' gemist' : ''}.`;
   playBtn.textContent = 'Verder spelen';
+  document.getElementById('toMenu').hidden = false;
   if (MP.active) cardText.textContent = `Pauze voor jou: het spel loopt door voor de andere koks. Kamer ${MP.code}.`;
 }
 // ---------- Tutorial (2 levels, geen tijdslimiet, pijlen wijzen de weg) ----------
@@ -2391,7 +2395,14 @@ function hostLost() {
   try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {}
   cardTitle.textContent = 'Verbinding verbroken'; cardText.textContent = 'De host heeft het spel verlaten.'; playBtn.textContent = 'Naar hoofdmenu';
 }
+document.getElementById('toMenu').addEventListener('click', () => {
+  if (tut) { tut = null; root.classList.remove('tut'); }
+  tutDlg.hidden = true; root.classList.remove('indialog');
+  backToMenu(); audioInit();
+});
 function backToMenu() {
+  document.getElementById('toMenu').hidden = true;
+  cardText.textContent = 'Monsters bestellen aan de toog. Haal ingrediënten uit de kratten, snij ze op een snijplank, bak ze samen in een pot en breng het gerecht naar de toog voor de tijd om is.';
   leaveMP(); MP.lost = false; resetWorld();
   cardTitle.textContent = 'Ruimtekeuken'; playBtn.textContent = 'Spelen';
   root.classList.add('inmenu'); showView('mMain');
